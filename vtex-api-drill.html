@@ -14164,6 +14164,13 @@ function bootApiMap(root, onNav, embed) {
   var IMPORTED = false;
   function save() {
     if (IMPORTED) return;
+    /* The top bar number as data, so other apps on this origin read it instead of copying overall(). */
+    try {
+      var o = overall(counts());
+      S.score = { done: o.done, total: o.total };
+    } catch (e) {
+      delete S.score;
+    }
     try {
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch (e) {
@@ -14175,6 +14182,14 @@ function bootApiMap(root, onNav, embed) {
     localStorage.removeItem(KEY + "-probe");
   } catch (e) {
     $("#storage-warn").hidden = false;
+  }
+  /* Progress saved before score, or after a data change: write the top bar number once on open. */
+  try {
+    var o0 = overall(counts()),
+      s0 = raw && raw.score;
+    if (localStorage.getItem(KEY) && !(s0 && s0.done === o0.done && s0.total === o0.total)) save();
+  } catch (e) {
+    /* nothing saved yet */
   }
 
   /* ---------- helpers ---------- */

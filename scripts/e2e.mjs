@@ -91,6 +91,12 @@ async function open(hash, { w = 1280, theme = "light", state, lang, src = url } 
     Object.keys(st.ans).every(i => JSON.stringify((saved.ans || {})[i]) === JSON.stringify(st.ans[i])),
     "saved answers are kept as they were"
   );
+  const sc = saved.score || {};
+  ok(
+    sc.total > 0 && Math.round((sc.done / sc.total) * 100) + "%" === (await txt("#m-all-pct")),
+    "saved score is the top bar number",
+    JSON.stringify(sc) + " vs " + (await txt("#m-all-pct"))
+  );
   ok(!errs.length, "no console errors with saved progress", errs.join(" | "));
   await page.close();
 }
